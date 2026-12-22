@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // Use SDK icons and tooltip without an external Material dependency.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import '../foundations/nevo_alpina_colors.dart';
 import '../foundations/nevo_alpina_metrics.dart';
 import '../theme/nevo_alpina_theme.dart';
 import '../theme/nevo_alpina_theme_data.dart';
+import 'nevo_alpina_icon.dart';
 import 'control_surface.dart';
 
 /// A named color choice with separate focus and selection marks.
@@ -104,6 +107,7 @@ final class NevoAlpinaSwatchFace extends StatelessWidget {
     this.focused = false,
     this.hovered = false,
     this.pressed = false,
+    this.inlineStyle = false,
   });
 
   final NevoAlpinaThemeData theme;
@@ -112,6 +116,9 @@ final class NevoAlpinaSwatchFace extends StatelessWidget {
   final bool focused;
   final bool hovered;
   final bool pressed;
+
+  /// Uses the inline palette’s lighter edge and neutral no-color symbol.
+  final bool inlineStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -126,10 +133,17 @@ final class NevoAlpinaSwatchFace extends StatelessWidget {
     final light = colors[NevoAlpinaColorRole.surfaceGroup];
     // Use the same backdrop for painting and contrast even during hover.
     final background = Color.alphaBlend(color ?? light, light);
+    final luminance = background.computeLuminance();
+    final absenceInk = highContrast ? dark : const Color(0xFF69778B);
+    final edge = highContrast
+        ? dark
+        : inlineStyle
+        ? (color == null || luminance >= 0.95
+              ? absenceInk
+              : dark.withValues(alpha: 0.13))
+        : colors[NevoAlpinaColorRole.borderControl];
     // Black and white reach equal contrast at relative luminance 0.179.
-    final mark = background.computeLuminance() > 0.179
-        ? Colors.black
-        : Colors.white;
+    final mark = luminance > 0.179 ? Colors.black : Colors.white;
 
     final highlight = pressed
         ? colors[NevoAlpinaColorRole.surfacePressed]
@@ -155,7 +169,7 @@ final class NevoAlpinaSwatchFace extends StatelessWidget {
           children: [
             if (selected)
               SizedBox.square(
-                dimension: target - ring,
+                dimension: inlineStyle ? target : target - ring,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -173,23 +187,39 @@ final class NevoAlpinaSwatchFace extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: background,
                   border: Border.all(
-                    color: highContrast
-                        ? dark
-                        : colors[NevoAlpinaColorRole.borderControl],
+                    color: edge,
                     width: metrics[NevoAlpinaMetric.borderHairline],
                   ),
                 ),
               ),
             ),
-            if (color == null)
+            if (color == null && inlineStyle)
+              Transform.rotate(
+                angle: -math.pi / 4,
+                child: ColoredBox(
+                  color: absenceInk,
+                  child: SizedBox(
+                    width:
+                        diameter - 2 * metrics[NevoAlpinaMetric.borderHairline],
+                    height: metrics[NevoAlpinaMetric.borderHairline],
+                  ),
+                ),
+              )
+            else if (color == null)
               Icon(
                 Icons.block,
                 color: colors[NevoAlpinaColorRole.feedbackError],
                 size: diameter,
               ),
             if (selected && color != null)
-              Icon(Icons.check_rounded, color: mark, size: glyph),
-            if (selected && color == null)
+              inlineStyle
+                  ? NevoAlpinaIcon(
+                      NevoAlpinaGlyph.check,
+                      color: mark,
+                      size: glyph,
+                    )
+                  : Icon(Icons.check_rounded, color: mark, size: glyph),
+            if (selected && color == null && !inlineStyle)
               PositionedDirectional(
                 bottom: 0,
                 end: 0,

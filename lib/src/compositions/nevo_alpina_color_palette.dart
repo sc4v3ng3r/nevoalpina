@@ -46,6 +46,9 @@ final class NevoAlpinaColorPalette<T extends Object> extends StatefulWidget {
     this.selected,
     this.onChanged,
     this.help,
+    this.inline = false,
+    this.labelWidth = 144,
+    this.valueWidth = 76,
     this.overrides,
   }) : options = List.unmodifiable(options) {
     final optionValues = <T>{};
@@ -76,6 +79,15 @@ final class NevoAlpinaColorPalette<T extends Object> extends StatefulWidget {
 
   /// Additional guidance or a reason for unavailability.
   final String? help;
+
+  /// Places the options between the label and value when the palette fits.
+  final bool inline;
+
+  /// Width reserved for the label when [inline] fits.
+  final double labelWidth;
+
+  /// Width reserved for the selected name when [inline] fits.
+  final double valueWidth;
 
   /// Adjustments applied to the palette and its swatches.
   final NevoAlpinaThemeOverrides? overrides;
@@ -111,58 +123,117 @@ final class _NevoAlpinaColorPaletteState<T extends Object>
         .where((option) => option.value == _selected)
         .firstOrNull;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing,
-      children: [
-        ExcludeSemantics(
-          child: Text(
-            widget.label,
-            style: theme.typography[NevoAlpinaTextRole.label].copyWith(
-              color: textColor,
-            ),
-          ),
+    final label = ExcludeSemantics(
+      child: Text(
+        widget.label,
+        style: theme.typography[NevoAlpinaTextRole.label].copyWith(
+          color: textColor,
         ),
-        RadioGroup<T>(
-          groupValue: currentOption?.value,
-          onChanged: _select,
-          child: Semantics(
-            label: widget.label,
-            child: Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final option in widget.options)
-                  _PaletteChoice<T>(
-                    key: ValueKey(option.value),
-                    option: option,
-                    theme: theme,
-                    enabled: widget.onChanged != null && option.enabled,
-                    selected: option.value == _selected,
-                  ),
-                if (currentOption != null)
-                  ExcludeSemantics(
-                    child: Text(
-                      currentOption.label,
-                      style: theme.typography[NevoAlpinaTextRole.body].copyWith(
-                        color: textColor,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        if (widget.help != null)
-          Text(
+      ),
+    );
+    final help = widget.help == null
+        ? null
+        : Text(
             widget.help!,
             style: theme.typography[NevoAlpinaTextRole.help].copyWith(
               color: theme.colors[NevoAlpinaColorRole.textSecondary],
             ),
-          ),
-      ],
+          );
+    final value = currentOption == null
+        ? null
+        : ExcludeSemantics(
+            child: Text(
+              currentOption.label,
+              textAlign: widget.inline ? TextAlign.end : null,
+              style: theme.typography[NevoAlpinaTextRole.body].copyWith(
+                color: widget.inline
+                    ? theme.colors[NevoAlpinaColorRole.textSecondary]
+                    : textColor,
+                fontWeight: widget.inline ? FontWeight.w500 : null,
+              ),
+            ),
+          );
+
+    Widget options({required bool horizontal}) => RadioGroup<T>(
+      groupValue: currentOption?.value,
+      onChanged: _select,
+      child: Semantics(
+        label: widget.label,
+        child: Wrap(
+          alignment: horizontal ? WrapAlignment.end : WrapAlignment.start,
+          spacing: horizontal
+              ? theme.metrics[NevoAlpinaMetric.borderHairline]
+              : spacing,
+          runSpacing: spacing,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final option in widget.options)
+              _PaletteChoice<T>(
+                key: ValueKey(option.value),
+                option: option,
+                theme: theme,
+                enabled: widget.onChanged != null && option.enabled,
+                selected: option.value == _selected,
+                inlineStyle: widget.inline,
+              ),
+            if (!widget.inline) ?value,
+          ],
+        ),
+      ),
+    );
+
+    if (!widget.inline) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: spacing,
+        children: [label, options(horizontal: false), ?help],
+      );
+    }
+
+    final target = theme.metrics[NevoAlpinaMetric.sizeTarget];
+    final pitch = target + theme.metrics[NevoAlpinaMetric.borderHairline];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontal =
+            constraints.hasBoundedWidth &&
+            constraints.maxWidth >=
+                widget.labelWidth +
+                    widget.valueWidth +
+                    widget.options.length * pitch;
+        return Flex(
+          direction: horizontal ? Axis.horizontal : Axis.vertical,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: horizontal
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          spacing: horizontal ? 0 : spacing,
+          children: [
+            SizedBox(
+              width: horizontal ? widget.labelWidth : null,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [label, ?help],
+              ),
+            ),
+            Flexible(
+              flex: horizontal ? 1 : 0,
+              fit: FlexFit.tight,
+              child: options(horizontal: horizontal),
+            ),
+            SizedBox(
+              width: horizontal ? widget.valueWidth : null,
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: horizontal ? spacing : 0,
+                ),
+                child: value,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -174,12 +245,14 @@ final class _PaletteChoice<T extends Object> extends StatefulWidget {
     required this.theme,
     required this.enabled,
     required this.selected,
+    required this.inlineStyle,
   });
 
   final NevoAlpinaColorOption<T> option;
   final NevoAlpinaThemeData theme;
   final bool enabled;
   final bool selected;
+  final bool inlineStyle;
 
   @override
   State<_PaletteChoice<T>> createState() => _PaletteChoiceState<T>();
@@ -215,6 +288,7 @@ final class _PaletteChoiceState<T extends Object>
                 theme: widget.theme,
                 color: option.color,
                 selected: widget.selected,
+                inlineStyle: widget.inlineStyle,
                 focused: state.states.contains(WidgetState.focused),
                 hovered: state.states.contains(WidgetState.hovered),
                 pressed: state.downPosition != null,
@@ -229,6 +303,7 @@ final class _PaletteChoiceState<T extends Object>
               theme: widget.theme,
               color: option.color,
               selected: widget.selected,
+              inlineStyle: widget.inlineStyle,
             ),
           );
     return Tooltip(

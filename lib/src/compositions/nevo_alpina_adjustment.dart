@@ -23,6 +23,10 @@ final class NevoAlpinaAdjustment extends StatelessWidget {
     this.unit = '',
     this.format,
     this.disabledReason,
+    this.inline = false,
+    this.labelWidth = 144,
+    this.valueWidth = 76,
+    this.activeTrackGradient,
     this.focusNode,
     this.overrides,
   });
@@ -54,6 +58,18 @@ final class NevoAlpinaAdjustment extends StatelessWidget {
   /// Text explaining why the caller disabled the control or fixed the value.
   final String? disabledReason;
 
+  /// Places the label, slider, and value in a row when space permits.
+  final bool inline;
+
+  /// Width reserved for the label and guidance in the inline row.
+  final double labelWidth;
+
+  /// Width reserved for the value in the inline row.
+  final double valueWidth;
+
+  /// Optional gradient for the active track in the inline variant.
+  final LinearGradient? activeTrackGradient;
+
   /// Optional caller-owned focus node for the underlying slider.
   final FocusNode? focusNode;
 
@@ -79,10 +95,15 @@ final class NevoAlpinaAdjustment extends StatelessWidget {
             divisions: divisions,
             format: format,
             unit: unit,
+            inline: inline,
+            labelWidth: labelWidth,
+            valueWidth: valueWidth,
+            activeTrackGradient: activeTrackGradient,
+            disabledReason: inline ? disabledReason : null,
             onChanged: onChanged,
             focusNode: focusNode,
           ),
-          if (blocked && disabledReason != null)
+          if (!inline && blocked && disabledReason != null)
             Text(
               disabledReason!,
               style: theme.typography[NevoAlpinaTextRole.help].copyWith(

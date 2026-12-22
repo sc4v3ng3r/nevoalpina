@@ -28,6 +28,11 @@ final class NevoAlpinaSlider extends StatefulWidget {
     this.divisions,
     this.format,
     this.unit = '',
+    this.inline = false,
+    this.labelWidth = 144,
+    this.valueWidth = 76,
+    this.activeTrackGradient,
+    this.disabledReason,
     this.focusNode,
     this.overrides,
   }) : initialValue = _startingValue(initialValue, value) {
@@ -85,6 +90,23 @@ final class NevoAlpinaSlider extends StatefulWidget {
 
   /// Suffix including any desired spacing, for example '%' or ' s'.
   final String unit;
+
+  /// Places the label, slider, and value in a row when space permits.
+  final bool inline;
+
+  /// Width reserved for the label and guidance in the inline row.
+  final double labelWidth;
+
+  /// Width reserved for the value in the inline row.
+  final double valueWidth;
+
+  /// Optional gradient for the active track of the inline variant.
+  ///
+  /// High contrast, pointer interaction, and disabling use solid colors.
+  final LinearGradient? activeTrackGradient;
+
+  /// Optional guidance shown under the label when the inline range is blocked.
+  final String? disabledReason;
 
   /// Optional keyboard focus node owned by the caller.
   final FocusNode? focusNode;
@@ -152,92 +174,211 @@ final class _NevoAlpinaSliderState extends State<NevoAlpinaSlider> {
             : _hovered
             ? NevoAlpinaColorRole.surfaceHover
             : NevoAlpinaColorRole.surfaceGroup];
+    final inline = widget.inline;
     final style = SliderThemeData(
       activeTrackColor: active,
-      inactiveTrackColor: inactive,
-      disabledActiveTrackColor: inactive,
-      disabledInactiveTrackColor: inactive,
+      inactiveTrackColor: inline && !highContrast
+          ? colors[NevoAlpinaColorRole.borderDivider]
+          : inactive,
+      disabledActiveTrackColor: inline && !highContrast
+          ? const Color(0xFFA9B4C4)
+          : inactive,
+      disabledInactiveTrackColor: inline && !highContrast
+          ? colors[NevoAlpinaColorRole.borderDivider]
+          : inactive,
       thumbColor: thumb,
-      disabledThumbColor: colors[NevoAlpinaColorRole.surfaceDisabled],
-      trackHeight: metrics[NevoAlpinaMetric.spacingMicro],
-      trackShape: const RoundedRectSliderTrackShape(),
+      disabledThumbColor: inline && !highContrast
+          ? const Color(0xFFEFF1F5)
+          : colors[NevoAlpinaColorRole.surfaceDisabled],
+      trackHeight: inline ? 6 : metrics[NevoAlpinaMetric.spacingMicro],
+      trackShape: inline
+          ? _InlineSliderTrack(
+              highContrast || _hovered || _pressed
+                  ? null
+                  : widget.activeTrackGradient,
+            )
+          : const RoundedRectSliderTrackShape(),
       thumbShape: _OutlinedThumb(
-        radius: metrics[NevoAlpinaMetric.sizeGlyph] / 2,
-        width: ring,
+        radius: inline ? 10 : metrics[NevoAlpinaMetric.sizeGlyph] / 2,
+        width: inline && !highContrast
+            ? metrics[NevoAlpinaMetric.borderHairline]
+            : ring,
         color: enabled ? active : inactive,
+        restOutline: inline && !highContrast && !_hovered && !_pressed
+            ? const Color(0xFF607997)
+            : null,
+        disabledOutline: inline && !highContrast
+            ? const Color(0xFFBBC5D2)
+            : null,
       ),
       overlayShape: SliderComponentShape.noOverlay,
       tickMarkShape: SliderTickMarkShape.noTickMark,
       showValueIndicator: ShowValueIndicator.never,
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExcludeSemantics(
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: metrics[NevoAlpinaMetric.spacingCompact],
-            children: [
-              Text(
-                widget.label,
-                style: theme.typography[NevoAlpinaTextRole.label].copyWith(
-                  color: colors[NevoAlpinaColorRole.textPrimary],
-                ),
-              ),
-              Text(
-                _formatted(_value),
-                style: theme.typography[NevoAlpinaTextRole.body].copyWith(
-                  color: colors[NevoAlpinaColorRole.textPrimary],
-                ),
-              ),
-            ],
+    final textColor =
+        colors[inline && !enabled
+            ? NevoAlpinaColorRole.textSecondary
+            : NevoAlpinaColorRole.textPrimary];
+    final label = Text(
+      widget.label,
+      style: theme.typography[NevoAlpinaTextRole.label].copyWith(
+        color: textColor,
+      ),
+    );
+    final value = Text(
+      _formatted(_value),
+      textAlign: inline ? TextAlign.center : null,
+      style: theme.typography[NevoAlpinaTextRole.body].copyWith(
+        color: inline && enabled && !highContrast
+            ? const Color(0xFF24354B)
+            : textColor,
+        fontWeight: inline ? FontWeight.w500 : null,
+      ),
+    );
+    final track = MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Focus(
+        canRequestFocus: false,
+        includeSemantics: false,
+        onFocusChange: (value) => setState(() => _focused = value),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(
+              metrics[NevoAlpinaMetric.radiusField],
+            ),
+            border: enabled && _focused
+                ? Border.all(
+                    color: colors[NevoAlpinaColorRole.focusRing],
+                    width: ring,
+                  )
+                : null,
           ),
-        ),
-        MouseRegion(
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: Focus(
-            canRequestFocus: false,
-            includeSemantics: false,
-            onFocusChange: (value) => setState(() => _focused = value),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(
-                  metrics[NevoAlpinaMetric.radiusField],
-                ),
-                border: enabled && _focused
-                    ? Border.all(
-                        color: colors[NevoAlpinaColorRole.focusRing],
-                        width: ring,
-                      )
-                    : null,
-              ),
-              child: SizedBox(
-                height: metrics[NevoAlpinaMetric.sizeTarget],
-                child: SliderTheme(
-                  data: style,
-                  child: Slider(
-                    focusNode: widget.focusNode,
-                    label: widget.label,
-                    semanticFormatterCallback: _formatted,
-                    min: widget.min,
-                    max: widget.max,
-                    value: _value,
-                    divisions: widget.divisions,
-                    onChanged: enabled ? _change : null,
-                    onChangeStart: (_) => setState(() => _pressed = true),
-                    onChangeEnd: (_) => setState(() => _pressed = false),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: metrics[NevoAlpinaMetric.spacingControl],
-                    ),
-                  ),
+          child: SizedBox(
+            height: metrics[NevoAlpinaMetric.sizeTarget],
+            child: Material(
+              type: MaterialType.transparency,
+              child: SliderTheme(
+                data: style,
+                child: Slider(
+                  focusNode: widget.focusNode,
+                  label: widget.label,
+                  semanticFormatterCallback: _formatted,
+                  min: widget.min,
+                  max: widget.max,
+                  value: _value,
+                  divisions: widget.divisions,
+                  onChanged: enabled ? _change : null,
+                  onChangeStart: (_) => setState(() => _pressed = true),
+                  onChangeEnd: (_) => setState(() => _pressed = false),
+                  padding: inline
+                      ? const EdgeInsetsDirectional.only(end: 18)
+                      : EdgeInsets.symmetric(
+                          horizontal: metrics[NevoAlpinaMetric.spacingControl],
+                        ),
                 ),
               ),
             ),
           ),
         ),
-      ],
+      ),
+    );
+    if (!inline) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: metrics[NevoAlpinaMetric.spacingCompact],
+              children: [label, value],
+            ),
+          ),
+          track,
+        ],
+      );
+    }
+
+    final inset = metrics[NevoAlpinaMetric.spacingGroup];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontal =
+            constraints.hasBoundedWidth &&
+            constraints.maxWidth >=
+                widget.labelWidth + widget.valueWidth + 2 * inset + 96;
+        return Flex(
+          direction: horizontal ? Axis.horizontal : Axis.vertical,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: horizontal
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.stretch,
+          spacing: horizontal ? inset : metrics[NevoAlpinaMetric.spacingMicro],
+          children: [
+            SizedBox(
+              width: horizontal ? widget.labelWidth : null,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(child: label),
+                  if (!enabled && widget.disabledReason != null)
+                    Text(
+                      widget.disabledReason!,
+                      style: theme.typography[NevoAlpinaTextRole.help].copyWith(
+                        color: colors[NevoAlpinaColorRole.textSecondary],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Flexible(
+              flex: horizontal ? 1 : 0,
+              fit: FlexFit.tight,
+              child: track,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ExcludeSemantics(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: highContrast
+                        ? colors[NevoAlpinaColorRole.surfaceGroup]
+                        : enabled
+                        ? const Color(0xFFF1F4F9)
+                        : const Color(0xFFF4F5F7),
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                      color: highContrast ? inactive : const Color(0x1F273C55),
+                      width: metrics[NevoAlpinaMetric.borderHairline],
+                    ),
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: horizontal ? widget.valueWidth : 0,
+                      maxWidth: horizontal
+                          ? widget.valueWidth
+                          : constraints.maxWidth,
+                      minHeight: 27,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: metrics[NevoAlpinaMetric.spacingMicro],
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: value,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -248,11 +389,15 @@ final class _OutlinedThumb extends SliderComponentShape {
     required this.radius,
     required this.width,
     required this.color,
+    this.restOutline,
+    this.disabledOutline,
   });
 
   final double radius;
   final double width;
   final Color color;
+  final Color? restOutline;
+  final Color? disabledOutline;
 
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
@@ -278,12 +423,86 @@ final class _OutlinedThumb extends SliderComponentShape {
       sliderTheme.thumbColor,
       enableAnimation.value,
     )!;
+    final outline = Color.lerp(
+      disabledOutline ?? color,
+      restOutline ?? color,
+      enableAnimation.value,
+    )!;
     context.canvas
-      ..drawCircle(center, radius, Paint()..color = color)
+      ..drawCircle(center, radius, Paint()..color = outline)
       ..drawCircle(
         center,
         (radius - width).clamp(0.0, radius),
         Paint()..color = fill,
       );
+  }
+}
+
+/// A single rounded track with equal thickness across its two segments.
+final class _InlineSliderTrack extends RoundedRectSliderTrackShape {
+  const _InlineSliderTrack(this.gradient);
+
+  final LinearGradient? gradient;
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset, {
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required Animation<double> enableAnimation,
+    required TextDirection textDirection,
+    required Offset thumbCenter,
+    Offset? secondaryOffset,
+    bool isDiscrete = false,
+    bool isEnabled = false,
+    double additionalActiveTrackHeight = 2,
+  }) {
+    final bounds = getPreferredRect(
+      parentBox: parentBox,
+      offset: offset,
+      sliderTheme: sliderTheme,
+      isEnabled: isEnabled,
+      isDiscrete: isDiscrete,
+    );
+    if (bounds.isEmpty) return;
+    final radius = Radius.circular(bounds.height / 2);
+    final inactive = Color.lerp(
+      sliderTheme.disabledInactiveTrackColor,
+      sliderTheme.inactiveTrackColor,
+      enableAnimation.value,
+    )!;
+    final active = Color.lerp(
+      sliderTheme.disabledActiveTrackColor,
+      sliderTheme.activeTrackColor,
+      enableAnimation.value,
+    )!;
+    final leading = textDirection == TextDirection.ltr;
+    final boundary = thumbCenter.dx + (leading ? radius.x : -radius.x);
+    final center = boundary.clamp(bounds.left, bounds.right);
+    final activeBounds = Rect.fromLTRB(
+      leading ? bounds.left : center,
+      bounds.top,
+      leading ? center : bounds.right,
+      bounds.bottom,
+    );
+
+    context.canvas.drawRRect(
+      RRect.fromRectAndRadius(bounds, radius),
+      Paint()..color = inactive,
+    );
+    if (!activeBounds.isEmpty) {
+      final activePaint = Paint()..color = active;
+      if (isEnabled && gradient != null) {
+        activePaint.shader = gradient!.createShader(
+          activeBounds,
+          textDirection: textDirection,
+        );
+      }
+      context.canvas.drawRRect(
+        RRect.fromRectAndRadius(activeBounds, radius),
+        activePaint,
+      );
+    }
   }
 }

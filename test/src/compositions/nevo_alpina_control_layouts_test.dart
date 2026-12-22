@@ -22,6 +22,47 @@ Widget _host(Widget child, {double width = 696, double scale = 1}) =>
 
 void main() {
   testWidgets(
+    'T007 SCENARIO: inline adjustment keeps its value and reflows when narrow',
+    (tester) async {
+      // GIVEN a disabled adjustment with inline guidance and a formatted unit.
+      const adjustment = NevoAlpinaAdjustment(
+        label: 'Outline width',
+        min: 0,
+        max: 8,
+        value: 2,
+        unit: ' px',
+        inline: true,
+        disabledReason: 'Select a color to enable',
+        onChanged: null,
+      );
+      await tester.pumpWidget(_host(adjustment));
+      final label = find.text('Outline width');
+      final reason = find.text('Select a color to enable');
+      final value = find.text('2 px');
+      final track = find.byType(Slider);
+      expect(
+        tester.getTopRight(label).dx,
+        lessThan(tester.getTopLeft(track).dx),
+      );
+      expect(tester.getCenter(track).dy, tester.getCenter(value).dy);
+      expect(tester.getCenter(label).dy, lessThan(tester.getCenter(reason).dy));
+
+      // WHEN available width shrinks.
+      await tester.pumpWidget(_host(adjustment, width: 180, scale: 1.5));
+
+      // THEN the same value stays visible and the track moves to a lower line.
+      expect(
+        tester.getBottomLeft(reason).dy,
+        lessThanOrEqualTo(tester.getTopLeft(track).dy),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Outline width')).value,
+        '2 px',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
     'T019 SCENARIO: adjust to both limits then preserve a blocked value',
     (tester) async {
       // GIVEN a divided range with a caller-owned value and focus node.

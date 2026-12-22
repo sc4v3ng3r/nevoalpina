@@ -18,6 +18,9 @@ final class NevoAlpinaControlGroup extends StatelessWidget {
     required this.children,
     this.status,
     this.actions,
+    this.padding,
+    this.rowSpacing,
+    this.dividerColor,
     this.overrides,
   });
 
@@ -33,6 +36,15 @@ final class NevoAlpinaControlGroup extends StatelessWidget {
   /// Optional trailing controls, typically a Névoa alpina action bar.
   final Widget? actions;
 
+  /// Insets for the rows and the dividers. Defaults to the group spacing.
+  final EdgeInsetsGeometry? padding;
+
+  /// Spacing between rows and separators. Defaults to the control spacing.
+  final double? rowSpacing;
+
+  /// Optional color for inner separators, independent of the group border.
+  final Color? dividerColor;
+
   /// Theme changes inherited by the surface and all its children.
   final NevoAlpinaThemeOverrides? overrides;
 
@@ -47,7 +59,7 @@ final class NevoAlpinaControlGroup extends StatelessWidget {
         ? 1.0
         : surface.a * theme.effects.opacity(NevoAlpinaOpacityRole.group);
     final divider = ColoredBox(
-      color: colors[NevoAlpinaColorRole.borderDivider],
+      color: dividerColor ?? colors[NevoAlpinaColorRole.borderDivider],
       child: SizedBox(height: metrics[NevoAlpinaMetric.borderHairline]),
     );
     return NevoAlpinaTheme.region(
@@ -67,11 +79,12 @@ final class NevoAlpinaControlGroup extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.all(metrics[NevoAlpinaMetric.spacingGroup]),
+          padding:
+              padding ?? EdgeInsets.all(metrics[NevoAlpinaMetric.spacingGroup]),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: metrics[NevoAlpinaMetric.spacingControl],
+            spacing: rowSpacing ?? metrics[NevoAlpinaMetric.spacingControl],
             children: [
               if (label != null)
                 Semantics(

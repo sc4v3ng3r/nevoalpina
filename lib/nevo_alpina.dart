@@ -5,6 +5,7 @@
 library;
 
 export 'src/components/nevo_alpina_button.dart';
+export 'src/components/nevo_alpina_icon.dart';
 export 'src/components/nevo_alpina_navigation_item.dart';
 export 'src/components/nevo_alpina_status_indicator.dart';
 export 'src/components/nevo_alpina_text_field.dart' show NevoAlpinaTextField;

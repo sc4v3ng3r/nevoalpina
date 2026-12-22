@@ -48,6 +48,45 @@ BoxDecoration _decoration(WidgetTester tester, Finder control) =>
         as BoxDecoration;
 
 void main() {
+  testWidgets(
+    'T007 SCENARIO: decorative icon keeps navigation selection and focus',
+    (tester) async {
+      // GIVEN a selected destination with a decorative icon and no check mark.
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        _host(
+          NevoAlpinaNavigationItem(
+            label: 'Captions',
+            leading: const Icon(Icons.subtitles, semanticLabel: 'Decoration'),
+            selected: true,
+            showSelectionMark: false,
+            onPressed: () {},
+            focusNode: focus,
+          ),
+        ),
+      );
+      final item = find.byType(NevoAlpinaNavigationItem);
+      final semantics = find.bySemanticsLabel('Captions');
+      expect(find.byIcon(Icons.subtitles), findsOneWidget);
+      expect(find.byIcon(Icons.check), findsNothing);
+      expect(find.bySemanticsLabel('Decoration'), findsNothing);
+      expect(tester.getSemantics(semantics), isSemantics(isSelected: true));
+      expect(_decoration(tester, item).border, isNull);
+
+      // WHEN the destination receives keyboard focus.
+      focus.requestFocus();
+      await tester.pump();
+
+      // THEN a distinct focus ring appears and the selection is unchanged.
+      expect(_decoration(tester, item).border, isNotNull);
+      expect(
+        tester.getSemantics(semantics),
+        isSemantics(isSelected: true, isFocused: true),
+      );
+    },
+  );
+
   const colors = NevoAlpinaColors.light();
 
   testWidgets(

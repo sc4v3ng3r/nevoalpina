@@ -43,6 +43,60 @@ Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
 
 void main() {
   testWidgets(
+    'T007 SCENARIO: inline choices preserve selection and focus during reflow',
+    (tester) async {
+      // GIVEN a wide palette with an explicit no-color choice selected.
+      Widget view(double width) => MaterialApp(
+        home: Material(
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: NevoAlpinaColorPalette<int>(
+                label: 'Outline',
+                options: const [_none, _blue, _gold],
+                selected: _none.value,
+                inline: true,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(view(520));
+      expect(
+        tester.getCenter(find.text('Outline')).dy,
+        tester.getCenter(find.text('No color')).dy,
+      );
+      expect(
+        tester.getTopRight(find.bySemanticsLabel('Gold')).dx,
+        lessThan(tester.getTopLeft(find.text('No color')).dx),
+      );
+      expect(find.byIcon(Icons.block), findsNothing);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
+      await _press(tester, LogicalKeyboardKey.tab);
+
+      // WHEN the palette becomes narrow and the user moves to the next choice.
+      await tester.pumpWidget(view(128));
+      expect(
+        tester.getCenter(find.text('Outline')).dy,
+        lessThan(tester.getCenter(find.text('No color')).dy),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('No color')),
+        isSemantics(isFocused: true, isChecked: true),
+      );
+      await _press(tester, LogicalKeyboardKey.arrowRight);
+
+      // THEN the same radio group keeps focus and displays its new choice.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Blue')),
+        isSemantics(isFocused: true, isChecked: true),
+      );
+      expect(find.text('Blue'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
     'T018 SCENARIO: Tab visits each palette once and arrows follow the supplied order',
     (tester) async {
       // GIVEN two wrapping palettes whose callbacks only observe changes.

@@ -49,6 +49,67 @@ Future<void> _exercisePointer(
 }
 
 void main() {
+  testWidgets(
+    'T014 SCENARIO: distributed actions keep order and button width when busy',
+    (tester) async {
+      const badge = Key('leading');
+      final restore = FocusNode();
+      final confirm = FocusNode();
+      addTearDown(restore.dispose);
+      addTearDown(confirm.dispose);
+      bool loading = false;
+      Future<void> show(double width) => tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: width,
+              child: NevoAlpinaActionBar(
+                distributed: true,
+                passiveFeedback: const Text('Estado'),
+                secondaryAction: NevoAlpinaButton(
+                  label: 'Restaurar',
+                  onPressed: () {},
+                  focusNode: restore,
+                  leading: const SizedBox(key: badge, width: 12, height: 12),
+                ),
+                primaryAction: NevoAlpinaButton(
+                  label: 'Confirmar',
+                  onPressed: () {},
+                  focusNode: confirm,
+                  loadingLabel: loading ? 'Salvando' : null,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await show(700);
+      final first = find.widgetWithText(NevoAlpinaButton, 'Restaurar');
+      final last = find.widgetWithText(NevoAlpinaButton, 'Confirmar');
+      expect(find.byKey(badge), findsOneWidget);
+      expect(tester.getTopLeft(first).dx, 50);
+      expect(tester.getTopRight(last).dx, 750);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(restore.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(confirm.hasFocus, isTrue);
+      final originalWidth = tester.getSize(last).width;
+      loading = true;
+      await show(700);
+      expect(tester.getSize(last).width, originalWidth);
+
+      await show(220);
+      expect(
+        tester.getTopLeft(last).dy,
+        greaterThan(tester.getTopLeft(first).dy),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   const colors = NevoAlpinaColors.light();
   for (final hierarchy in NevoAlpinaButtonHierarchy.values) {
     testWidgets(

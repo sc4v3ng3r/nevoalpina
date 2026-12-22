@@ -20,6 +20,8 @@ class NevoAlpinaNavigationItem extends StatelessWidget {
     required this.selected,
     required this.onPressed,
     this.icon,
+    this.leading,
+    this.showSelectionMark = true,
     this.focusNode,
     this.overrides,
   });
@@ -35,6 +37,14 @@ class NevoAlpinaNavigationItem extends StatelessWidget {
 
   /// Optional decorative symbol before the label.
   final IconData? icon;
+
+  /// Optional decorative widget replacing [icon].
+  final Widget? leading;
+
+  /// Draws a trailing check on selected destinations when true.
+  ///
+  /// The selection highlight and accessible state are always retained.
+  final bool showSelectionMark;
 
   /// Optional keyboard focus node owned by the caller.
   final FocusNode? focusNode;
@@ -92,9 +102,13 @@ class NevoAlpinaNavigationItem extends StatelessWidget {
                     vertical: metrics[NevoAlpinaMetric.spacingMicro],
                   ),
                   child: Row(
-                    spacing: metrics[NevoAlpinaMetric.spacingCompact],
+                    spacing: leading == null
+                        ? metrics[NevoAlpinaMetric.spacingCompact]
+                        : 10,
                     children: [
-                      if (icon != null)
+                      if (leading != null)
+                        ExcludeFocus(child: IgnorePointer(child: leading!))
+                      else if (icon != null)
                         Icon(
                           icon,
                           color: ink,
@@ -107,7 +121,7 @@ class NevoAlpinaNavigationItem extends StatelessWidget {
                               .copyWith(color: ink),
                         ),
                       ),
-                      if (selected)
+                      if (selected && showSelectionMark)
                         Icon(
                           Icons.check,
                           color: ink,

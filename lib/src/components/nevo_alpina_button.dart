@@ -34,6 +34,8 @@ class NevoAlpinaButton extends StatelessWidget {
     required this.onPressed,
     this.hierarchy = NevoAlpinaButtonHierarchy.primary,
     this.loadingLabel,
+    this.leading,
+    this.restingGradient,
     this.focusNode,
     this.overrides,
   });
@@ -51,6 +53,12 @@ class NevoAlpinaButton extends StatelessWidget {
   /// and shows a static hourglass until the caller clears it.
   final String? loadingLabel;
 
+  /// Decorative content placed before the label.
+  final Widget? leading;
+
+  /// Optional fill at rest. Interaction and high contrast use solid roles.
+  final Gradient? restingGradient;
+
   /// Optional keyboard focus node owned by the caller.
   final FocusNode? focusNode;
 
@@ -62,6 +70,7 @@ class NevoAlpinaButton extends StatelessWidget {
     final theme = NevoAlpinaTheme.of(context, overrides: overrides);
     final colors = theme.colors;
     final metrics = theme.metrics;
+    final highContrast = NevoAlpinaTheme.accessibilityOf(context).highContrast;
     final primary = hierarchy == NevoAlpinaButtonHierarchy.primary;
     final loading = loadingLabel != null;
     final disabled = onPressed == null && !loading;
@@ -93,6 +102,15 @@ class NevoAlpinaButton extends StatelessWidget {
             return DecoratedBox(
               decoration: BoxDecoration(
                 color: colors[fill],
+                gradient:
+                    !highContrast &&
+                        !disabled &&
+                        !loading &&
+                        !focused &&
+                        !hovered &&
+                        !pressed
+                    ? restingGradient
+                    : null,
                 borderRadius: BorderRadius.circular(
                   metrics[NevoAlpinaMetric.radiusRound],
                 ),
@@ -132,7 +150,12 @@ class NevoAlpinaButton extends StatelessWidget {
                         width: slot,
                         child: loading
                             ? Icon(Icons.hourglass_top, size: glyph, color: ink)
-                            : null,
+                            : leading == null
+                            ? null
+                            : Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: leading,
+                              ),
                       ),
                       Flexible(
                         child: Text(
