@@ -13,7 +13,7 @@ final class NevoAlpinaSwitch extends StatefulWidget {
   /// Creates a switch that updates its displayed value on activation.
   const NevoAlpinaSwitch({
     super.key,
-    required this.label,
+    this.label,
     required this.initialValue,
     required this.onChanged,
     this.description,
@@ -22,7 +22,7 @@ final class NevoAlpinaSwitch extends StatefulWidget {
   });
 
   /// Visible and accessible name of the setting.
-  final String label;
+  final String? label;
 
   /// The initial setting. Supplying a different value synchronizes the switch.
   final bool initialValue;
@@ -77,9 +77,7 @@ final class _NevoAlpinaSwitchState extends State<NevoAlpinaSwitch> {
             : NevoAlpinaColorRole.borderControl];
 
     return ControlSurface(
-      label: widget.description == null
-          ? widget.label
-          : '${widget.label}\n${widget.description}',
+      label: widget.label,
       toggled: _value,
       focusNode: widget.focusNode,
       onPressed: enabled ? _toggle : null,
@@ -102,16 +100,17 @@ final class _NevoAlpinaSwitchState extends State<NevoAlpinaSwitch> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        widget.label,
-                        style: theme.typography[NevoAlpinaTextRole.label]
-                            .copyWith(
-                              color:
-                                  colors[enabled || highContrast
-                                      ? NevoAlpinaColorRole.textPrimary
-                                      : NevoAlpinaColorRole.textSecondary],
-                            ),
-                      ),
+                      if (widget.label != null)
+                        Text(
+                          widget.label!,
+                          style: theme.typography[NevoAlpinaTextRole.label]
+                              .copyWith(
+                                color:
+                                    colors[enabled || highContrast
+                                        ? NevoAlpinaColorRole.textPrimary
+                                        : NevoAlpinaColorRole.textSecondary],
+                              ),
+                        ),
                       if (widget.description != null)
                         Text(
                           widget.description!,

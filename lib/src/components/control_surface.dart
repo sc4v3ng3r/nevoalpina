@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 class ControlSurface extends StatefulWidget {
   const ControlSurface({
     super.key,
-    required this.label,
+    this.label,
     required this.onPressed,
     required this.builder,
     this.focusNode,
@@ -16,7 +16,7 @@ class ControlSurface extends StatefulWidget {
     this.liveRegion = false,
   });
 
-  final String label;
+  final String? label;
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
   final bool? selected;

@@ -36,9 +36,9 @@ final class NevoAlpinaSelect<T> extends StatefulWidget {
   /// is null, or when [options] contains no available choices.
   const NevoAlpinaSelect({
     super.key,
-    required this.label,
+    this.label,
     required this.options,
-    this.selected,
+    this.initialValue,
     this.onChanged,
     this.focusNode,
     this.readOnly = false,
@@ -48,13 +48,13 @@ final class NevoAlpinaSelect<T> extends StatefulWidget {
   });
 
   /// Persistent label and accessible name.
-  final String label;
+  final String? label;
 
   /// Ordered menu entries with unique values.
   final List<NevoAlpinaOption<T>> options;
 
   /// Initial option. Changing its identity synchronizes the confirmed choice.
-  final NevoAlpinaOption<T>? selected;
+  final NevoAlpinaOption<T>? initialValue;
 
   /// Reports a newly confirmed choice by its identity.
   final ValueChanged<T>? onChanged;
@@ -65,7 +65,7 @@ final class NevoAlpinaSelect<T> extends StatefulWidget {
   /// Whether to present the current value as plain text.
   final bool readOnly;
 
-  /// Prompt to show when [selected] is absent.
+  /// Prompt to show when [initialValue] is absent.
   final String? hint;
 
   /// Supporting text, including any reason for unavailability.
@@ -81,7 +81,7 @@ final class NevoAlpinaSelect<T> extends StatefulWidget {
 class _SelectState<T> extends State<NevoAlpinaSelect<T>> {
   final _ownedFocus = FocusNode();
   FocusNode get _focus => widget.focusNode ?? _ownedFocus;
-  late NevoAlpinaOption<T>? _selectedOption = widget.selected;
+  late NevoAlpinaOption<T>? _selectedOption = widget.initialValue;
 
   @override
   void dispose() {
@@ -92,8 +92,8 @@ class _SelectState<T> extends State<NevoAlpinaSelect<T>> {
   @override
   void didUpdateWidget(NevoAlpinaSelect<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final previous = oldWidget.selected;
-    final supplied = widget.selected;
+    final previous = oldWidget.initialValue;
+    final supplied = widget.initialValue;
     if ((previous == null) != (supplied == null) ||
         previous?.value != supplied?.value) {
       _selectedOption = supplied;
@@ -106,7 +106,9 @@ class _SelectState<T> extends State<NevoAlpinaSelect<T>> {
     return widget.options
             .where((option) => option.value == retained.value)
             .firstOrNull ??
-        (widget.selected?.value == retained.value ? widget.selected : null) ??
+        (widget.initialValue?.value == retained.value
+            ? widget.initialValue
+            : null) ??
         retained;
   }
 

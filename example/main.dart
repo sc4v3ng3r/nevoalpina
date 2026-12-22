@@ -134,7 +134,7 @@ class _SamplesState extends State<_Samples> {
             NevoAlpinaOption(value: 1, label: 'SRT'),
             NevoAlpinaOption(value: 2, label: 'WebVTT'),
           ],
-          selected: const NevoAlpinaOption(value: 1, label: 'SRT'),
+          initialValue: const NevoAlpinaOption(value: 1, label: 'SRT'),
           onChanged: (_) {},
         ),
         NevoAlpinaSwitch(
@@ -233,7 +233,7 @@ class _SamplesState extends State<_Samples> {
           selected: _color,
           onChanged: (value) => setState(() => _color = value),
         ),
-        NevoAlpinaAdjustment(
+        NevoAlpinaSliderAdjustment(
           label: _tr('Opacidade', 'Opacity'),
           min: 0,
           max: 1,

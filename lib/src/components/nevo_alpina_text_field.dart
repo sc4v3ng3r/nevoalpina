@@ -1,8 +1,9 @@
 import 'dart:ui' show SemanticsValidationResult;
 
-// The SDK-only design system uses Flutter's built-in Material controls.
+// The field uses Flutter's built-in Material editor and selection controls.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../foundations/nevo_alpina_colors.dart';
 import '../foundations/nevo_alpina_metrics.dart';
@@ -11,12 +12,15 @@ import '../theme/nevo_alpina_theme.dart';
 import '../theme/nevo_alpina_theme_data.dart';
 
 /// A labeled, single-line editor with host-supplied validation and guidance.
+///
+/// Provides a transparent Material and SDK translations when the host
+/// does not supply them.
 final class NevoAlpinaTextField extends StatelessWidget {
   /// Creates an editable field by default. The caller owns [controller] and
   /// any supplied [focusNode] throughout their lifetimes.
   const NevoAlpinaTextField({
     super.key,
-    required this.label,
+    this.label,
     required this.controller,
     this.focusNode,
     this.onChanged,
@@ -30,7 +34,7 @@ final class NevoAlpinaTextField extends StatelessWidget {
   });
 
   /// Persistent label and accessible name.
-  final String label;
+  final String? label;
 
   /// Supplies the draft and selection and receives user edits.
   final TextEditingController controller;
@@ -75,7 +79,7 @@ final class NevoAlpinaTextField extends StatelessWidget {
           : secondary,
     );
     final name = unit == null ? label : '$label ($unit)';
-    return NevoAlpinaFieldFrame(
+    final field = NevoAlpinaFieldFrame(
       theme: theme,
       label: label,
       enabled: enabled,
@@ -123,6 +127,40 @@ final class NevoAlpinaTextField extends StatelessWidget {
               ),
             ),
     );
+
+    final surface = Material.maybeOf(context) == null
+        ? Material(type: MaterialType.transparency, child: field)
+        : field;
+    if (Localizations.of<MaterialLocalizations>(
+          context,
+          MaterialLocalizations,
+        ) !=
+        null) {
+      return surface;
+    }
+
+    final locale =
+        Localizations.maybeLocaleOf(context) ??
+        WidgetsBinding.instance.platformDispatcher.locale;
+    // The editor resolves the SDK's MaterialLocalizations type.
+    // ignore: deprecated_member_use
+    const materialDelegate = GlobalMaterialLocalizations.delegate;
+    return Localizations.override(
+      context: context,
+      locale: materialDelegate.isSupported(locale)
+          ? locale
+          : const Locale('en'),
+      delegates: [
+        materialDelegate,
+        if (Localizations.of<WidgetsLocalizations>(
+              context,
+              WidgetsLocalizations,
+            ) ==
+            null)
+          GlobalWidgetsLocalizations.delegate,
+      ],
+      child: surface,
+    );
   }
 }
 
@@ -132,7 +170,7 @@ final class NevoAlpinaFieldFrame extends StatefulWidget {
   const NevoAlpinaFieldFrame({
     super.key,
     required this.theme,
-    required this.label,
+    this.label,
     required this.enabled,
     required this.readOnly,
     required this.child,
@@ -144,7 +182,7 @@ final class NevoAlpinaFieldFrame extends StatefulWidget {
   final NevoAlpinaThemeData theme;
 
   /// Persistent label for the control.
-  final String label;
+  final String? label;
 
   /// Whether pointer interaction is enabled.
   final bool enabled;
@@ -181,15 +219,16 @@ class _FieldFrameState extends State<NevoAlpinaFieldFrame> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: theme.metrics[NevoAlpinaMetric.spacingMicro],
       children: [
-        ExcludeSemantics(
-          excluding: !readOnly,
-          child: Text(
-            widget.label,
-            style: theme.typography[NevoAlpinaTextRole.label].copyWith(
-              color: colors[NevoAlpinaColorRole.textPrimary],
+        if (widget.label != null)
+          ExcludeSemantics(
+            excluding: !readOnly,
+            child: Text(
+              widget.label!,
+              style: theme.typography[NevoAlpinaTextRole.label].copyWith(
+                color: colors[NevoAlpinaColorRole.textPrimary],
+              ),
             ),
           ),
-        ),
         if (readOnly)
           Padding(
             padding: EdgeInsets.symmetric(

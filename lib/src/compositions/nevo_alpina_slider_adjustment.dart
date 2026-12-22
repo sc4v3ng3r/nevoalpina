@@ -8,11 +8,11 @@ import '../theme/nevo_alpina_theme.dart';
 import '../theme/nevo_alpina_theme_data.dart';
 
 /// A labeled adjustment with a formatted value and optional lock guidance.
-final class NevoAlpinaAdjustment extends StatelessWidget {
+final class NevoAlpinaSliderAdjustment extends StatelessWidget {
   /// Creates a locally managed range with the validation rules of [NevoAlpinaSlider].
   ///
   /// The value stays visible when [onChanged] is null or the limits are equal.
-  const NevoAlpinaAdjustment({
+  const NevoAlpinaSliderAdjustment({
     super.key,
     required this.label,
     required this.min,
@@ -106,7 +106,7 @@ final class NevoAlpinaAdjustment extends StatelessWidget {
           if (!inline && blocked && disabledReason != null)
             Text(
               disabledReason!,
-              style: theme.typography[NevoAlpinaTextRole.help].copyWith(
+              style: theme.typography[NevoAlpinaTextRole.caption].copyWith(
                 color: theme.colors[NevoAlpinaColorRole.textSecondary],
               ),
             ),

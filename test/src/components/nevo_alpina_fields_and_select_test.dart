@@ -38,6 +38,47 @@ void _expectBorder(WidgetTester tester, Finder control, Color color) {
 
 void main() {
   const colors = NevoAlpinaColors.light();
+
+  testWidgets('TextField works in a WidgetsApp without a Material host', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    const locale = Locale('pt', 'BR');
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: Colors.white,
+        locale: locale,
+        supportedLocales: const [locale],
+        builder: (context, _) => Overlay(
+          initialEntries: [
+            OverlayEntry(
+              builder: (context) => Center(
+                child: SizedBox(
+                  width: 250,
+                  child: NevoAlpinaTextField(
+                    label: 'Arquivo',
+                    controller: controller,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField);
+    final context = tester.element(field);
+    expect(Material.maybeOf(context), isNotNull);
+    expect(Localizations.localeOf(context), locale);
+    expect(MaterialLocalizations.of(context).copyButtonLabel, 'Copiar');
+    await tester.enterText(field, 'credenciais.json');
+    expect(controller.text, 'credenciais.json');
+    expect(tester.takeException(), isNull);
+  });
+
   for (final field in [true, false]) {
     final family = field ? 'TextField' : 'Select';
     testWidgets(
@@ -60,7 +101,7 @@ void main() {
             : NevoAlpinaSelect<int>(
                 label: 'Language',
                 options: _options,
-                selected: _current,
+                initialValue: _current,
                 focusNode: focus,
                 onChanged: enabled ? calls.add : null,
               );
@@ -179,7 +220,7 @@ void main() {
             NevoAlpinaSelect<int>(
               label: 'Language',
               options: _options,
-              selected: _current,
+              initialValue: _current,
               readOnly: true,
               onChanged: changes.add,
             ),
@@ -233,7 +274,7 @@ void main() {
           NevoAlpinaSelect<int>(
             label: 'Language',
             options: _options,
-            selected: _current,
+            initialValue: _current,
             focusNode: focus,
             onChanged: changes.add,
           ),
@@ -287,7 +328,7 @@ void main() {
         NevoAlpinaSelect<int>(
           label: 'Language',
           options: _options,
-          selected: selected,
+          initialValue: selected,
           hint: 'Choose',
           onChanged: changes.add,
         ),
@@ -338,7 +379,7 @@ void main() {
           NevoAlpinaSelect<int>(
             label: 'Language',
             options: _options,
-            selected: _current,
+            initialValue: _current,
             focusNode: focus,
             onChanged: changes.add,
           ),
@@ -378,7 +419,7 @@ void main() {
             NevoAlpinaSelect<int>(
               label: 'Language',
               options: options,
-              selected: _current,
+              initialValue: _current,
               help: 'No alternatives',
               onChanged: changes.add,
             ),

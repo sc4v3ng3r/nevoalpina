@@ -55,7 +55,7 @@ void main() {
 
             // THEN the second screen demonstrates every composition and its own palette.
             for (final type in [
-              NevoAlpinaAdjustment,
+              NevoAlpinaSliderAdjustment,
               NevoAlpinaActionBar,
               NevoAlpinaControlGroup,
               NevoAlpinaFeedbackDialog,

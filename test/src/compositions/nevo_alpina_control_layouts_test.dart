@@ -25,7 +25,7 @@ void main() {
     'T007 SCENARIO: inline adjustment keeps its value and reflows when narrow',
     (tester) async {
       // GIVEN a disabled adjustment with inline guidance and a formatted unit.
-      const adjustment = NevoAlpinaAdjustment(
+      const adjustment = NevoAlpinaSliderAdjustment(
         label: 'Outline width',
         min: 0,
         max: 8,
@@ -72,7 +72,7 @@ void main() {
       var value = 0.0;
       Widget adjustment({bool locked = false}) => _host(
         StatefulBuilder(
-          builder: (context, update) => NevoAlpinaAdjustment(
+          builder: (context, update) => NevoAlpinaSliderAdjustment(
             label: 'Delay',
             min: -1,
             max: 1,
@@ -126,7 +126,7 @@ void main() {
   ) async {
     // GIVEN a fixed percentage, a long label and a callback.
     final values = <double>[];
-    final adjustment = NevoAlpinaAdjustment(
+    final adjustment = NevoAlpinaSliderAdjustment(
       label: 'Background opacity',
       min: 24,
       max: 24,
