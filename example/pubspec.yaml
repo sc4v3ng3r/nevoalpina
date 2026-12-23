@@ -1,0 +1,23 @@
+name: example
+description: "Sa,ple app showing nevoa aplpina ds components"
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.2
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+    
+  nevoalpina:
+    path: ../
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
