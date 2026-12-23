@@ -19,7 +19,7 @@ class NevoAlpinaOptionContentRow extends StatelessWidget {
     this.content,
     this.wrapAlignment = WrapAlignment.spaceBetween,
     this.wrapCrossAlignment = WrapCrossAlignment.center,
-    this.textSpacing = 0,
+    this.textSpacing = 4.0,
   });
 
   @override
