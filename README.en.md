@@ -36,8 +36,9 @@ application's `pubspec.yaml` with a path dependency:
 
 ```yaml
 dependencies:
-  nevoalpina:
-    path: ../nevoalpina
+  git: 
+    url: https://github.com/sc4v3ng3r/nevoalpina.git
+    ref: main
 ```
 
 Then run:
