@@ -78,12 +78,8 @@ void main() {
             hasTapAction: true,
           ),
         );
-        expect(
-          find.bySemanticsLabel(
-            RegExp('Alerts.*For this session', dotAll: true),
-          ),
-          findsOneWidget,
-        );
+
+        expect(find.bySemanticsLabel('Alerts'), findsOneWidget);
 
         // WHEN tabbing, activating with Space, hovering and pressing.
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
