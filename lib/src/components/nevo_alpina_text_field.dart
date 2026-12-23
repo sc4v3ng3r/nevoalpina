@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsValidationResult;
 // The field uses Flutter's built-in Material editor and selection controls.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../foundations/nevo_alpina_colors.dart';
@@ -31,6 +32,8 @@ final class NevoAlpinaTextField extends StatelessWidget {
     this.error,
     this.unit,
     this.overrides,
+    this.inputFormatters,
+    this.keyboardType,
   });
 
   /// Persistent label and accessible name.
@@ -65,6 +68,10 @@ final class NevoAlpinaTextField extends StatelessWidget {
 
   /// Appearance adjustments local to this field.
   final NevoAlpinaThemeOverrides? overrides;
+
+  final List<TextInputFormatter>? inputFormatters;
+
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +111,8 @@ final class NevoAlpinaTextField extends StatelessWidget {
                 enabled: enabled,
                 onChanged: onChanged,
                 style: style,
+                inputFormatters: inputFormatters,
+                keyboardType: keyboardType,
                 cursorColor: theme.colors[NevoAlpinaColorRole.actionPrimary],
                 textAlignVertical: TextAlignVertical.center,
                 decoration: InputDecoration(
@@ -112,6 +121,7 @@ final class NevoAlpinaTextField extends StatelessWidget {
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: theme.metrics[NevoAlpinaMetric.spacingControl],
+                    vertical: theme.metrics[NevoAlpinaMetric.spacingControl],
                   ),
                   hintText: hint,
                   hintStyle: body.copyWith(color: secondary),
